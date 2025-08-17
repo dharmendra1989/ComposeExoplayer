@@ -7,6 +7,7 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
@@ -29,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -181,6 +183,7 @@ fun VideoListScreen(
     viewModel: VideoListViewModel = hiltViewModel()) {
 
     val videoList by viewModel.videos.collectAsState()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -188,48 +191,68 @@ fun VideoListScreen(
             )
         },
         content = { innerPadding ->
-            LazyColumn(contentPadding = innerPadding) {
-                items(videoList) { videoItem ->
-
-                    var bmFrame by remember { mutableStateOf<Bitmap?>(null) }
-
-                    LaunchedEffect(videoItem.url) {
-                        withContext(Dispatchers.IO) {
-                            val retriever = MediaMetadataRetriever()
-                            retriever.setDataSource(videoItem.url, HashMap())
-                            bmFrame = retriever.getFrameAtTime(1_000_000) // 1 sec
-                            retriever.release()
-                        }
-                    }
-
+            when {
+                videoList.isLoading -> {
+                    Log.e("VideoListScreen", "Loading videos...")
                     Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 8.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable {
-                                onVideoClick(videoItem.url)
-                            }, contentAlignment = Alignment.Center
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        bmFrame?.let {
-                            Image(
-                                bitmap = it.asImageBitmap(),
-                                contentDescription = "Video frame",
+                        CircularProgressIndicator(
+                            color = Color.LightGray,
+                            strokeWidth = 3.dp,
+                            modifier = Modifier.size(50.dp)
+                        )
+                    }
+                }
+
+                videoList.itemList.isNotEmpty() -> {
+                    LazyColumn(contentPadding = innerPadding) {
+                        items(videoList.itemList) { videoItem ->
+                            var bmFrame by remember { mutableStateOf<Bitmap?>(null) }
+
+                            LaunchedEffect(videoItem.url) {
+                                withContext(Dispatchers.IO) {
+                                    val retriever = MediaMetadataRetriever()
+                                    retriever.setDataSource(videoItem.url, HashMap())
+                                    bmFrame = retriever.getFrameAtTime(1_000_000) // 1 sec
+                                    retriever.release()
+                                }
+                            }
+
+                            Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(220.dp),
-                                contentScale = ContentScale.Crop
-                            )
+                                    .padding(horizontal = 8.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable {
+                                        onVideoClick(videoItem.url)
+                                    }, contentAlignment = Alignment.Center
+                            ) {
+                                bmFrame?.let {
+                                    Image(
+                                        bitmap = it.asImageBitmap(),
+                                        contentDescription = "Video frame",
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(220.dp),
+                                        contentScale = ContentScale.Crop
+                                    )
 
-                            Image(
-                                painter = painterResource(R.drawable.play_icon),
-                                "",
-                                modifier = Modifier.size(40.dp)
-                            )
+                                    Image(
+                                        painter = painterResource(R.drawable.play_icon),
+                                        "",
+                                        modifier = Modifier.size(40.dp)
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(10.dp))
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(10.dp))
+                }
+                else -> {
+                    Text("No data available")
                 }
             }
         })
