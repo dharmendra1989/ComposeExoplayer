@@ -1,4 +1,4 @@
-package com.player.myapplication
+package com.player.myapplication.utils
 
 sealed class Screen(val route: String) {
     object VideoList : Screen("video_list")

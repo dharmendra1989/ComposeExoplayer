@@ -1,4 +1,4 @@
-package com.player.myapplication
+package com.player.myapplication.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.player.myapplication.model.VideoItem

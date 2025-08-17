@@ -71,9 +71,11 @@ import androidx.navigation.navArgument
 import com.player.myapplication.ui.theme.MyApplicationTheme
 import com.player.myapplication.utils.ClickListener
 import com.player.myapplication.utils.PipActionReceiver
+import com.player.myapplication.utils.Screen
 import com.player.myapplication.utils.Utils.enterPipMode
 import com.player.myapplication.utils.Utils.updatedPipParams
 import com.player.myapplication.viewmodel.VideoDetailViewModel
+import com.player.myapplication.viewmodel.VideoListViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
