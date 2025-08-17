@@ -2,7 +2,7 @@ package com.player.myapplication.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.player.myapplication.UiState
+import com.player.myapplication.model.UiState
 import com.player.myapplication.model.VideoItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject

@@ -1,6 +1,4 @@
-package com.player.myapplication
-
-import com.player.myapplication.model.VideoItem
+package com.player.myapplication.model
 
 data class UiState(
     val isLoading: Boolean = false,
